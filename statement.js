@@ -93,17 +93,11 @@ function usd(aNumber) {
 }
 
 function totalVolumeCredits(performances, plays) {
-    let result = 0;
-    for (let aPerformance of performances) {
-        result += volumeCreditsFor(aPerformance, plays);
-    }
+    let result = performances.reduce((total, aPerformance) => total + volumeCreditsFor(aPerformance, plays), 0);
     return result;
 }
 
 function totalAmount(performances, plays) {
-    let result = 0;
-    for (let perf of performances) {
-        result += amountFor(perf, plays);
-    }
+    let result = performances.reduce((total, aPerformance) => total + amountFor(aPerformance, plays), 0);
     return result;
 }
