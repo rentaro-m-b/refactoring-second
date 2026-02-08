@@ -1,14 +1,51 @@
-export function statement(invocie, plays) {
-    let totalAmount = 0;
-    let result = `Statement for ${invocie.customer}\n`;
-    for (let perf of invocie.performances) {
-        // 注文の内訳を出力
-        result += ` ${playFor(perf, plays).name}: ${usd(amountFor(perf, plays))} (${perf.audience} seats)\n`;
-        totalAmount += amountFor(perf, plays);
+export function statement(invoice, plays) {
+    const calculatedData = {
+        totalAmount: totalAmount(invoice.performances, plays),
+        totalVolumeCredits: totalVolumeCredits(invoice.performances, plays)
+    };
+    const statementData = {
+        customer: invoice.customer,
+        plays: plays,
+        performances: invoice.performances,
+        totalAmount: calculatedData.totalAmount,
+        totalVolumeCredits: calculatedData.totalVolumeCredits
+    };
+    return renderPlainText(statementData);
+}
+
+export function statementHtml(invoice, plays) {
+    const statementData = {
+        customer: invoice.customer,
+        plays: plays,
+        performances: invoice.performances,
+        totalAmount: totalAmount(invoice.performances, plays),
+        totalVolumeCredits: totalVolumeCredits(invoice.performances, plays)
+    };
+    return renderHtmlText(statementData);
+}
+
+function renderPlainText(data) {
+    let result = `Statement for ${data.customer}\n`;
+    for (let aPerformance of data.performances) {
+        result += ` ${playFor(aPerformance, data.plays).name}: ${usd(amountFor(aPerformance, data.plays))} (${aPerformance.audience} seats)\n`;
     }
 
-    result += `Amount owed is ${usd(totalAmount)}\n`;
-    result += `You earned ${totalVolumeCreditsFor(invocie.performances, plays)} credits\n`;
+    result += `Amount owed is ${usd(data.totalAmount)}\n`;
+    result += `You earned ${data.totalVolumeCredits} credits\n`;
+    return result
+}
+
+function renderHtmlText(data) {
+    let result = `<h1>Statement for ${data.customer}</h1>\n`;
+    result += "<table>\n";
+    result += "<tr><th>play</th><th>seats</th><th>cost</th></tr>\n";
+    for (let aPerformance of data.performances) {
+        result += ` <tr><td>${playFor(aPerformance, data.plays).name}</td><td>${usd(amountFor(aPerformance, data.plays))}</td><td>(${aPerformance.audience} seats)</td></tr>\n`;
+    }
+    result += "</table>\n";
+
+    result += `<p>Amount owed is <em>${usd(data.totalAmount)}</em></p>\n`;
+    result += `<p>You earned <em>${data.totalVolumeCredits}</em> credits</p>\n`;
     return result
 }
 
@@ -55,10 +92,18 @@ function usd(aNumber) {
     return result;
 }
 
-function totalVolumeCreditsFor(performances, plays) {
+function totalVolumeCredits(performances, plays) {
     let result = 0;
     for (let aPerformance of performances) {
         result += volumeCreditsFor(aPerformance, plays);
+    }
+    return result;
+}
+
+function totalAmount(performances, plays) {
+    let result = 0;
+    for (let perf of performances) {
+        result += amountFor(perf, plays);
     }
     return result;
 }
